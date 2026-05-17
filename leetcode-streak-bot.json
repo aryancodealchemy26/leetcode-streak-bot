@@ -1,0 +1,139 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 21,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a9d92531-a5c6-49fd-ace4-a2eaaf19575f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://alfa-leetcode-api.onrender.com/userProfile/aryandubey2136",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a3a27929-8d96-45a3-bdbd-0e2c751dda45",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "06e61a03-a9b7-4050-8b82-2ac86a78995c",
+              "leftValue": "={{ DateTime.fromSeconds(parseInt($json.recentSubmissions[0].timestamp)).toFormat('yyyy-MM-dd') }}",
+              "rightValue": "{{ $today.format('yyyy-MM-dd') }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "63ef0123-384b-4aa4-a386-c3aee246c550",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8979164727:AAE3LFOtyOaYIBYAxDoZuYOTYCuJQQXegTQ/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "1358369588"
+            },
+            {
+              "name": "text",
+              "value": "⚠️ LeetCode streak alert triggered! No submission detected for today."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        96
+      ],
+      "id": "2a5eef5e-fe50-4ccc-83ae-4a82d3ccd4b4",
+      "name": "HTTP Request1"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "53385869a19fa0dc2c5366aa3b8cba846da526e7c59ab5d6eee07ab15ca696f5"
+  }
+}
